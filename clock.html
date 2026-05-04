@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>CLOCK</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cyan: #00f0c0;
+    --cyan-dim: #00c49a;
+    --purple: #a259f7;
+    --bg: #030c18;
+    --text-muted: #4a8a7a;
+    --divider: #0d3a2e;
+  }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    background: var(--bg);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  body {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--cyan);
+    animation: flicker 8s infinite;
+  }
+
+  @keyframes flicker {
+    0%,89%,91%,93%,100% { opacity: 1; }
+    90% { opacity: 0.96; }
+    92% { opacity: 0.98; }
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 3px,
+      rgba(0,0,0,0.15) 3px,
+      rgba(0,0,0,0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.7) 100%);
+    pointer-events: none;
+    z-index: 998;
+  }
+
+  .layout {
+    width: 96vw;
+    height: 92vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid var(--divider);
+    border-radius: 4px;
+    padding: 1.5vh 3vw;
+    position: relative;
+  }
+
+  .layout::before, .layout::after {
+    content: '';
+    position: absolute;
+    width: 14px; height: 14px;
+    border-color: var(--cyan-dim);
+    border-style: solid;
+  }
+  .layout::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+  .layout::after  { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3vw;
+    width: 100%;
+  }
+
+  .info-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+  }
+
+  .info-label {
+    font-size: 2vw;
+    letter-spacing: 3px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .info-value {
+    font-family: 'VT323', monospace;
+    font-size: 4.5vw;
+    color: var(--purple);
+    text-shadow: 0 0 10px rgba(162,89,247,0.5);
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+
+  .sep {
+    color: var(--divider);
+    font-size: 3vw;
+    font-family: 'VT323', monospace;
+  }
+
+  .middle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    flex: 1;
+  }
+
+  .time-main {
+    font-family: 'VT323', monospace;
+    font-size: 32vw;
+    color: var(--cyan);
+    text-shadow:
+      0 0 8px rgba(0,240,192,0.75),
+      0 0 28px rgba(0,240,192,0.4),
+      0 0 60px rgba(0,240,192,0.18);
+    letter-spacing: 2px;
+    line-height: 0.85;
+  }
+
+  .time-seconds {
+    font-family: 'VT323', monospace;
+    font-size: 5.5vw;
+    color: var(--cyan-dim);
+    letter-spacing: 4px;
+    text-shadow: 0 0 10px rgba(0,196,154,0.5);
+  }
+
+  .bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8vh;
+    width: 100%;
+  }
+
+  .quote-text {
+    font-family: 'VT323', monospace;
+    font-size: 3.2vw;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    line-height: 1.3;
+    font-style: italic;
+    text-align: center;
+    transition: opacity 0.6s ease;
+  }
+
+  .quote-text.fade-out { opacity: 0; }
+  .quote-text.fade-in  { opacity: 1; }
+
+  .quote-author {
+    font-family: 'VT323', monospace;
+    font-size: 2.2vw;
+    color: #1f5a4a;
+    letter-spacing: 3px;
+    text-align: center;
+    transition: opacity 0.6s ease;
+  }
+
+  .quote-author.fade-out { opacity: 0; }
+  .quote-author.fade-in  { opacity: 1; }
+
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 1.8vw;
+    letter-spacing: 3px;
+    color: #1a3d32;
+  }
+
+  .blink { animation: blink 1.2s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <div class="top">
+    <div class="info-cell">
+      <span class="info-label">date</span>
+      <span class="info-value" id="info-date">---</span>
+    </div>
+    <span class="sep">//</span>
+    <div class="info-cell">
+      <span class="info-label">day</span>
+      <span class="info-value" id="info-day">---</span>
+    </div>
+    <span class="sep">//</span>
+    <div class="info-cell">
+      <span class="info-label">weather</span>
+      <span class="info-value" id="info-weather">...</span>
+    </div>
+    <span class="sep">//</span>
+    <div class="info-cell">
+      <span class="info-label">moon</span>
+      <span class="info-value" id="info-moon">---</span>
+    </div>
+  </div>
+
+  <div class="middle">
+    <div class="time-main" id="time-main">--:--</div>
+    <div class="time-seconds" id="time-sec">// -- --</div>
+  </div>
+
+  <div class="bottom">
+    <div class="quote-text" id="quote-text">"..."</div>
+    <div class="quote-author" id="quote-author"></div>
+    <div class="footer">
+      <span><span class="blink">&#9646;</span> <span id="status">CONNECTING</span></span>
+      <span id="footer-temp">--°F</span>
+    </div>
+  </div>
+
+</div>
+<script>
+// ── Fallback preset quotes (used when offline) ────────────────────────────────
+const PRESET_QUOTES = [
+  { q: "the night is yours // rest easy", a: "" },
+  { q: "slow down // you're exactly on time", a: "" },
+  { q: "breathe in // breathe out // repeat", a: "" },
+  { q: "nothing to fix // everything is fine", a: "" },
+  { q: "let the hours drift // you're okay", a: "" },
+  { q: "stay low // keep it chill", a: "" },
+  { q: "the dark is soft // let it hold you", a: "" },
+  { q: "no rush // the day can wait", a: "" },
+  { q: "drift a little // you've earned it", a: "" },
+  { q: "signal clear // frequency calm", a: "" },
+  { q: "static fades // tune into quiet", a: "" },
+  { q: "close your eyes // the clock still runs", a: "" },
+  { q: "you made it through // that counts", a: "" },
+  { q: "the quiet hours belong to you", a: "" },
+  { q: "somewhere it's raining // here you're safe", a: "" },
+  { q: "let it all go // even just for tonight", a: "" },
+  { q: "the world can wait // you cannot", a: "" },
+  { q: "soft light // slow thoughts", a: "" },
+  { q: "rest is not a reward // it's a right", a: "" },
+  { q: "the stars don't rush // neither should you", a: "" },
+  { q: "every hour survived // is an hour earned", a: "" },
+  { q: "you don't have to figure it all out tonight", a: "" },
+  { q: "low frequency // high peace", a: "" },
+  { q: "the moon doesn't explain itself // neither do you", a: "" },
+  { q: "still here // still breathing // still good", a: "" },
+  { q: "tune out the noise // tune into yourself", a: "" },
+  { q: "the night shift of doing nothing // is valid", a: "" },
+  { q: "let your thoughts load slowly // no pressure", a: "" },
+  { q: "ambient mode // activated", a: "" },
+  { q: "somewhere a cat is sleeping // follow its lead", a: "" },
+  { q: "this moment doesn't need to be productive", a: "" },
+  { q: "cool air // warm blanket // zero obligations", a: "" }
+];
+
+// ── Quote sources (tried in order, round-robin within each) ──────────────────
+// All endpoints return a random quote; we mix internet + preset pool together.
+const QUOTE_APIS = [
+  // dummyjson: returns { quotes: [{ quote, author }] }
+  {
+    url: 'https://dummyjson.com/quotes/random',
+    parse: d => ({ q: d.quote, a: d.author || '' })
+  },
+  // quoteslate (Vercel-hosted, CORS ok): returns { quoteText, quoteAuthor }
+  {
+    url: 'https://api.quoteslate.vercel.app/api/quotes/random',
+    parse: d => ({ q: d.content || d.quoteText || '', a: d.author || d.quoteAuthor || '' })
+  }
+];
+
+let quoteApiIndex = 0;    // cycles through QUOTE_APIS
+let usingInternet = false; // tracks if we successfully fetched from internet
+
+function randomPreset() {
+  return PRESET_QUOTES[Math.floor(Math.random() * PRESET_QUOTES.length)];
+}
+
+// Combined pool = internet + preset, chosen randomly each cycle
+// 70% internet (when available), 30% preset for variety
+async function fetchRandomQuote() {
+  // Randomly decide: 70% internet, 30% preset (or 100% preset if offline)
+  const tryInternet = Math.random() < 0.70;
+
+  if (tryInternet) {
+    // Try each API in round-robin order
+    for (let i = 0; i < QUOTE_APIS.length; i++) {
+      const idx = (quoteApiIndex + i) % QUOTE_APIS.length;
+      try {
+        const res = await fetch(QUOTE_APIS[idx].url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('bad status');
+        const data = await res.json();
+        const parsed = QUOTE_APIS[idx].parse(data);
+        if (parsed.q && parsed.q.trim().length > 0) {
+          quoteApiIndex = (idx + 1) % QUOTE_APIS.length; // advance for next time
+          usingInternet = true;
+          return parsed;
+        }
+      } catch (e) { /* try next */ }
+    }
+  }
+
+  // Fallback: pick randomly from preset
+  return randomPreset();
+}
+
+function setQuote(obj) {
+  const el  = document.getElementById('quote-text');
+  const ael = document.getElementById('quote-author');
+
+  el.classList.add('fade-out');
+  ael.classList.add('fade-out');
+
+  setTimeout(() => {
+    el.textContent  = `"${obj.q}"`;
+    ael.textContent = obj.a ? `— ${obj.a.toUpperCase()}` : '';
+    el.classList.remove('fade-out');
+    ael.classList.remove('fade-out');
+  }, 600);
+}
+
+async function refreshQuote() {
+  const q = await fetchRandomQuote();
+  setQuote(q);
+}
+
+// ── WMO weather codes ─────────────────────────────────────────────────────────
+const WMO = {
+  0:"CLEAR SKY",1:"MAINLY CLEAR",2:"PARTLY CLOUDY",3:"OVERCAST",
+  45:"FOG",48:"ICING FOG",
+  51:"LIGHT DRIZZLE",53:"DRIZZLE",55:"HEAVY DRIZZLE",
+  61:"LIGHT RAIN",63:"RAIN",65:"HEAVY RAIN",
+  71:"LIGHT SNOW",73:"SNOW",75:"HEAVY SNOW",77:"SNOW GRAINS",
+  80:"SHOWERS",81:"SHOWERS",82:"HEAVY SHOWERS",
+  85:"SNOW SHOWERS",86:"HEAVY SNOW SHOWERS",
+  95:"THUNDERSTORM",96:"STORM + HAIL",99:"STORM + HAIL"
+};
+
+// ── Moon phase ────────────────────────────────────────────────────────────────
+// Local fallback: accurate astronomical formula using J2000 reference
+const MOON_PHASES_LOCAL = [
+  "NEW MOON","WAXING CRES","FIRST QTR","WAXING GIB",
+  "FULL MOON","WANING GIB","LAST QTR","WANING CRES"
+];
+
+function getMoonPhaseLocal(date) {
+  const SYNODIC = 29.53058868;
+  const J2000_NEW_MOON = new Date(Date.UTC(2000, 0, 6, 18, 14, 0));
+  const daysSince = (date - J2000_NEW_MOON) / (1000 * 60 * 60 * 24);
+  const phase = ((daysSince % SYNODIC) + SYNODIC) % SYNODIC;
+  const index = Math.floor((phase / SYNODIC) * 8 + 0.5) % 8;
+  return MOON_PHASES_LOCAL[index];
+}
+
+// Normalize API phase names to our short uppercase format
+function normalizePhaseName(raw) {
+  const s = raw.toUpperCase().trim();
+  if (s.includes('NEW'))              return 'NEW MOON';
+  if (s.includes('WAXING CRES'))      return 'WAXING CRES';
+  if (s.includes('FIRST') || s.includes('QUARTER') && s.includes('FIRST')) return 'FIRST QTR';
+  if (s.includes('WAXING GIB'))       return 'WAXING GIB';
+  if (s.includes('FULL'))             return 'FULL MOON';
+  if (s.includes('WANING GIB'))       return 'WANING GIB';
+  if (s.includes('LAST') || s.includes('THIRD') || (s.includes('QUARTER') && !s.includes('FIRST'))) return 'LAST QTR';
+  if (s.includes('WANING CRES'))      return 'WANING CRES';
+  return s.slice(0, 12); // show whatever it says, trimmed
+}
+
+let cachedMoonPhase = null; // updated by fetchMoonPhase(), read by updateClock()
+
+async function fetchMoonPhase() {
+  const el = document.getElementById('info-moon');
+  try {
+    // FarmSense Astro API — free, no key, CORS-enabled
+    // Pass current Unix timestamp in seconds
+    const ts = Math.floor(Date.now() / 1000);
+    const res = await fetch(`https://api.farmsense.net/v1/astro/?d=${ts}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error('bad status');
+    const data = await res.json();
+    if (data && data[0] && data[0].Phase) {
+      cachedMoonPhase = normalizePhaseName(data[0].Phase);
+      el.textContent = cachedMoonPhase;
+      return;
+    }
+    throw new Error('no phase in response');
+  } catch(e) {
+    // Fall back to local calculation
+    cachedMoonPhase = getMoonPhaseLocal(getNow());
+    el.textContent = cachedMoonPhase;
+  }
+}
+
+// ── Time sync ─────────────────────────────────────────────────────────────────
+let timeOffset = 0;
+
+async function syncTime() {
+  try {
+    const res = await fetch('https://worldtimeapi.org/api/timezone/America/New_York', { cache: 'no-store' });
+    const data = await res.json();
+    timeOffset = new Date(data.datetime).getTime() - Date.now();
+  } catch(e) { timeOffset = 0; }
+}
+
+function getNow() { return new Date(Date.now() + timeOffset); }
+
+function pad(n) { return String(n).padStart(2, '0'); }
+
+// ── Clock tick ────────────────────────────────────────────────────────────────
+function updateClock() {
+  const now = getNow();
+  let h = now.getHours();
+  const m = now.getMinutes();
+  const s = now.getSeconds();
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+
+  document.getElementById('time-main').textContent = `${pad(h)}:${pad(m)}`;
+  document.getElementById('time-sec').textContent = `// ${pad(s)} ${ampm}`;
+
+  const days   = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+  const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  document.getElementById('info-date').textContent =
+    `${pad(now.getDate())} ${months[now.getMonth()]} ${now.getFullYear()}`;
+  document.getElementById('info-day').textContent  = days[now.getDay()];
+  // Moon is updated by fetchMoonPhase(); no-op here to avoid flicker on every tick
+}
+
+// ── Weather ───────────────────────────────────────────────────────────────────
+async function fetchWeather() {
+  const el     = document.getElementById('info-weather');
+  const tmp    = document.getElementById('footer-temp');
+  const status = document.getElementById('status');
+  try {
+    const res = await fetch(
+      'https://api.open-meteo.com/v1/forecast?latitude=41.3165&longitude=-73.0831&current=temperature_2m,weathercode&temperature_unit=fahrenheit&timezone=America%2FNew_York',
+      { cache: 'no-store' }
+    );
+    if (!res.ok) throw new Error('bad response');
+    const data = await res.json();
+    el.textContent  = WMO[data.current.weathercode] || 'UNKNOWN';
+    tmp.textContent = `${Math.round(data.current.temperature_2m)}°F`;
+    status.textContent = 'ONLINE';
+  } catch(e) {
+    el.textContent = 'NO SIGNAL';
+    status.textContent = 'NO WIFI';
+    setTimeout(fetchWeather, 30 * 1000);
+  }
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+async function init() {
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // Load first quote immediately from combined internet+preset pool
+  refreshQuote();
+
+  // Refresh quote every 10 minutes with a random pull
+  setInterval(refreshQuote, 10 * 60 * 1000);
+
+  // Time & weather & moon
+  await syncTime();
+  fetchWeather();
+  fetchMoonPhase();
+  setInterval(fetchWeather,   10 * 60 * 1000);
+  setInterval(fetchMoonPhase, 60 * 60 * 1000); // moon phase changes slowly; refresh hourly
+  setInterval(syncTime,       60 * 60 * 1000);
+}
+
+init();
+
+// Click anywhere to go fullscreen
+document.addEventListener('click', () => {
+  if (document.documentElement.requestFullscreen)
+    document.documentElement.requestFullscreen().catch(() => {});
+});
+</script>
+</body>
+</html>
